@@ -15,6 +15,8 @@ test('a slow stretch lowers the minimum, not only the average', () => {
   const s = summarizeFrames([...fast, ...slow, ...steady(300, 10, 4010)])!;
   expect(s.lowest).toBeCloseTo(20, 0);
   expect(s.average).toBeGreaterThan(80);
+  expect(s.lowestFrame).toBeGreaterThan(301);
+  expect(s.lowestFrame).toBeLessThanOrEqual(321);
   expect(s.longestPause).toBe(50);
 });
 

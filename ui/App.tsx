@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FrameSummary } from '../map/frames';
-import { createWorld, type World } from '../map/world';
+import { createWorld, type FlightReport, type World } from '../map/world';
 import { Credits } from './Credits';
+import { MapDownload } from './MapDownload';
 import { text } from './text';
 
 type Place = 'globe' | 'isonzo';
@@ -13,7 +13,7 @@ export function App() {
   const [status, setStatus] = useState<Status>('loading');
   const [place, setPlace] = useState<Place>('globe');
   const [moving, setMoving] = useState(false);
-  const [frames, setFrames] = useState<FrameSummary | null>(null);
+  const [frames, setFrames] = useState<FlightReport | null>(null);
   const [creditsOpen, setCreditsOpen] = useState(false);
 
   useEffect(() => {
@@ -62,6 +62,7 @@ export function App() {
           <button className="order" disabled={status !== 'ready' || moving} onClick={() => void travel()}>
             {action}
           </button>
+          <MapDownload world={status === 'ready' ? world.current : null} />
           <div className="foot">
             <p aria-live="polite">
               <strong>{text('fluidity')}</strong>{' '}
@@ -72,6 +73,7 @@ export function App() {
                 <span>
                   {text('fluidity_detail', {
                     pause: Math.round(frames.longestPause),
+                    zoom: frames.slowestZoom.toFixed(1).replace('.', ','),
                     ratio: String(world.current?.pixelRatio() ?? 1).replace('.', ','),
                   })}
                 </span>
