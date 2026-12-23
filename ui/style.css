@@ -351,43 +351,92 @@ legend {
   justify-content: space-between;
 }
 
-/* Unit counters on the map. Own units are solid, enemy ones dashed: readable without colour. */
+/* Troops on the map: figures in uniform, with their number in thousands underneath. */
 .army {
-  min-width: 44px;
-  min-height: 24px;
-  padding: 0 0.3rem;
-  font: 600 0.875rem var(--data);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  padding: 0;
+  font: 600 0.8125rem/1 var(--data);
   color: #fff;
+  text-shadow: 0 0 3px #0e161a, 0 0 3px #0e161a, 0 0 2px #0e161a;
   font-variant-numeric: tabular-nums;
 }
 
-.army::after {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
+.army img {
+  width: var(--figure, 50px);
+  height: var(--figure, 50px);
+  margin-bottom: -5px;
+  pointer-events: none;
 }
 
+/* Friend and foe differ by the line under the number too: whole or dashed. */
 .army.own {
-  background: var(--blue);
-  border: 2px solid #fff;
-}
-
-.army.ally {
-  background: var(--paper);
-  color: var(--ink);
-  border: 2px solid var(--blue);
+  text-decoration: underline 2px #7fb2ff;
+  text-underline-offset: 3px;
 }
 
 .army.enemy {
-  background: #b22a20;
-  border: 2px dashed #fff;
-}
-
-.army.neutral {
-  background: #5d676b;
-  border: 2px dotted #fff;
+  text-decoration: underline dashed 2px #ff6a58;
+  text-underline-offset: 3px;
 }
 
 .dock .news {
   margin-bottom: 0.5rem;
+}
+
+/* The battle fills the screen: figures above, orders under the thumb. */
+.battle {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: #a89c7c;
+}
+
+.battle canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.battle > header,
+.battle > footer {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(0.25rem + env(safe-area-inset-top)) 1rem 0.4rem;
+  background: var(--paper);
+  border-bottom: 3px double var(--ink);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.battle > header > div,
+.battle label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.battle h1 {
+  font: 400 1.5rem/1.15 var(--title);
+}
+
+.battle progress {
+  flex: 1;
+  height: 6px;
+  accent-color: var(--blue);
+}
+
+.battle > footer {
+  inset: auto 0 0;
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 3px double var(--ink);
+}
+
+.battle footer .order {
+  margin-top: 0.5rem;
 }

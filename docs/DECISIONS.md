@@ -28,3 +28,8 @@
 - **One save slot**, written after every tap. Export and import come later.
 - **Neighbours follow the drawn map**: regions that do not touch are not linked, except by sea from Britain.
 - **Panels slide over the map** instead of shrinking it: the map keeps about 76% of the screen while no panel is open.
+- **Battles never stop to ask.** The user found the paused cards dull. Orders are given while the scene runs and count from the next phase, so the rules, the simulator and the saves stay the same.
+- **The battle has its own drawing context**, released at the end, instead of sharing the map's: the map is idle and hidden meanwhile. Watch memory on the phone.
+- **Everything in the scene is built by code**, with no external models: no licences to follow and a small download.
+- **Quality lowers itself** in the scene: resolution, then smoke, then shadows.
+- **Figures on the map are pictures** taken once from the same 3D soldiers, so they cost nothing while the map moves.

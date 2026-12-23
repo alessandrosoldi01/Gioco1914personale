@@ -49,7 +49,7 @@ Morning report, decisions, confirmation, resolution. 2 to 5 minutes.
 |---|---|---|
 | 1 (done) | Rules: `docs/COMBAT.md`, engine with tests, simulator of thousands of battles, first training of the opponents. Nothing to see on the phone | Opus |
 | 2 (done) | **First playable game**: nation choice, regions, armies, orders, turn, enemy, save and resume. Plain outcome cards instead of the battle scene | Sonnet, enemy on Opus |
-| 3 | Battle scene: artillery, waves, smoke, craters, camera, reserves between phases | Opus for the technique, Sonnet for the rest |
+| 3 (done) | Battle scene: artillery, waves, smoke, craters, camera, reserves between phases | Opus for the technique, Sonnet for the rest |
 | 4 | Economy, railways and supplies visible on the map | Sonnet |
 | 5 | Negotiation around Italy | Sonnet |
 | 6 | 12 weapons with drawn plates | Sonnet |

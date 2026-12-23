@@ -20,7 +20,7 @@ function lesson(state: Campaign): string | null {
   return null;
 }
 
-export function Report({ state, onRead }: { state: Campaign; onRead: () => void }) {
+export function Report({ state, onRead, onWatch }: { state: Campaign; onRead: () => void; onWatch: (region: string) => void }) {
   const player = state.player!;
   const items = headlines(state.news, player);
   const learnt = lesson(state);
@@ -43,6 +43,11 @@ export function Report({ state, onRead }: { state: Campaign; onRead: () => void 
                 <p className="minor">
                   {text('why')}: {item.causes.map(cause).join(', ')}.
                 </p>
+                {item.replay && (
+                  <button className="link" onClick={() => onWatch(item.region)}>
+                    {text('watch')}
+                  </button>
+                )}
               </>
             )}
           </article>

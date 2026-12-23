@@ -5,6 +5,8 @@ import { LABEL_FONT } from './style';
 
 export interface BoardMarker {
   region: string;
+  /** Picture of the troops; without it only the number shows. */
+  image: string | null;
   label: string;
   /** Read aloud instead of the bare number. */
   title: string;
@@ -40,6 +42,8 @@ interface Shapes {
   edges: Edge[];
 }
 
+/** The game looks at the map slightly from the south, so that the figures stand on it. */
+const TILT = 32;
 /** Arrows are as wide as this share of their length. */
 const ARROW_WIDTH = 0.3;
 /** Map decorations that would clutter the game. */
@@ -97,6 +101,9 @@ export function createBoard(map: MapLibre, url: string): Board {
     const [hit] = map.queryRenderedFeatures(event.point, { layers: ['region-fill'] });
     onTap?.((hit?.properties.id as string | undefined) ?? null);
   };
+  /** Figures grow as the map comes closer, so that armies side by side stay apart. */
+  const scaleFigures = () =>
+    map.getContainer().style.setProperty('--figure', `${Math.round(Math.min(76, Math.max(30, 34 + (map.getZoom() - 4.8) * 19)))}px`);
   const clearMarkers = () => {
     markers.forEach((marker) => marker.remove());
     markers = [];
@@ -125,11 +132,15 @@ export function createBoard(map: MapLibre, url: string): Board {
         };
       }
       if (!map.getSource('board')) addLayers(map);
-      if (!onTap) map.on('click', click);
+      if (!onTap) {
+        map.on('click', click);
+        map.on('zoom', scaleFigures);
+        scaleFigures();
+      }
       onTap = tap;
       visible(LAYERS, true);
       visible(HIDDEN_IN_GAME, false);
-      map.easeTo({ center, zoom, pitch: 0, bearing: 0, duration: 1800 });
+      map.easeTo({ center, zoom, pitch: TILT, bearing: 0, duration: 1800 });
     },
     show(view) {
       if (!shapes || !map.getSource('board')) return;
@@ -175,10 +186,17 @@ export function createBoard(map: MapLibre, url: string): Board {
       sent.set('markers', signature);
       clearMarkers();
       const inRegion = new Map<string, number>();
-      for (const item of view.markers) {
+      // From north to south: who stands closer covers who stands behind.
+      for (const item of [...view.markers].sort((a, b) => anchor(b.region)[1] - anchor(a.region)[1])) {
         const element = document.createElement('button');
         element.className = `army ${item.side}`;
-        element.textContent = item.label;
+        if (item.image) {
+          const picture = document.createElement('img');
+          picture.src = item.image;
+          picture.alt = '';
+          element.append(picture);
+        }
+        element.append(item.label);
         element.setAttribute('aria-label', item.title);
         element.addEventListener('click', (event) => {
           event.stopPropagation();
@@ -186,7 +204,7 @@ export function createBoard(map: MapLibre, url: string): Board {
         });
         const stacked = inRegion.get(item.region) ?? 0;
         inRegion.set(item.region, stacked + 1);
-        markers.push(new Marker({ element, offset: [0, stacked * 24] }).setLngLat(anchor(item.region)).addTo(map));
+        markers.push(new Marker({ element, anchor: 'bottom', offset: [stacked * 30, 14 + stacked * 8] }).setLngLat(anchor(item.region)).addTo(map));
       }
     },
     focus(region, covered) {
@@ -194,7 +212,10 @@ export function createBoard(map: MapLibre, url: string): Board {
     },
     close() {
       clearMarkers();
-      if (onTap) map.off('click', click);
+      if (onTap) {
+        map.off('click', click);
+        map.off('zoom', scaleFigures);
+      }
       onTap = null;
       if (!map.getSource('board')) return;
       visible(LAYERS, false);

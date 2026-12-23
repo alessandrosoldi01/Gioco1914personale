@@ -216,6 +216,7 @@ export function* playTurn(start: Campaign, input: TurnInput): Run {
     state.news.push({
       kind: 'battle', region: target, attacker: lead.army.nation, defender: holder, outcome: battle.outcome!,
       attackerLosses: battle.attackerLosses, defenderLosses: battle.defenderLosses, causes: battle.causes,
+      ...(state.player && [lead.army.nation, holder].includes(state.player) ? { replay: battle } : {}),
     });
     state.nations[taken ? lead.army.nation : holder].morale += balance.morale.victory;
     if (taken) occupy(state, target, lead.army.nation, force, defenders);
