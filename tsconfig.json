@@ -14,5 +14,5 @@
     "types": ["vite/client", "node"],
     "noEmit": true
   },
-  "include": ["map", "ui", "data", "tests", "vite.config.ts"]
+  "include": ["engine", "tools/sim", "map", "ui", "data", "tests", "vite.config.ts"]
 }

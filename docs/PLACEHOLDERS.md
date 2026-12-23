@@ -8,3 +8,5 @@
 - Smaller hamlets missing from GeoNames are not drawn.
 - Six battle years still lack a source, see `docs/MAP.md`.
 - Outside Europe only the main countries are named.
+- **Army strengths, recruits, gold and shells** in `data/scenario-1914.json` are plausible values from general knowledge, not yet checked on two sources. Same for population and industry in `data/regions.json`, which are game values.
+- Italian armies are placed as in 1915 even in August 1914. The Austrian 10th army in Carinthia stands for the border troops.
