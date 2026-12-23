@@ -1,0 +1,39 @@
+{
+  "countries": [
+    ["Italia", 12.6, 42.8, 1], ["Francia", 2.4, 46.8, 1], ["Germania", 10.6, 51.4, 1], ["Austria-Ungheria", 18.6, 47.3, 1],
+    ["Russia", 39, 56.5, 1], ["Regno Unito", -1.6, 53, 1], ["Impero Ottomano", 34.5, 38.8, 1], ["Spagna", -3.8, 40, 2],
+    ["Portogallo", -8.1, 39.6, 3], ["Svizzera", 8.2, 46.8, 3], ["Belgio", 4.6, 50.6, 3], ["Paesi Bassi", 5.6, 52.3, 3],
+    ["Danimarca", 9.3, 56, 3], ["Norvegia", 9.5, 61.3, 2], ["Svezia", 15.3, 62.5, 2], ["Serbia", 21, 43.7, 3],
+    ["Montenegro", 19.3, 42.8, 4], ["Albania", 20, 41, 4], ["Romania", 25.6, 44.9, 3], ["Bulgaria", 25.3, 42.6, 3],
+    ["Grecia", 22, 39.3, 3], ["Persia", 54.5, 32.5, 2], ["Egitto", 29.5, 26.5, 2], ["Etiopia", 39.5, 9, 2],
+    ["Congo Belga", 23.5, -3, 2], ["Unione Sudafricana", 23.5, -30.5, 2], ["Stati Uniti", -98, 39.5, 1],
+    ["Canada", -103, 56, 1], ["Messico", -102.5, 24, 2], ["Brasile", -52, -10, 1], ["Argentina", -65, -35, 2],
+    ["India britannica", 78.5, 22.5, 1], ["Cina", 104, 34.5, 1], ["Giappone", 138.3, 36.6, 2], ["Australia", 134, -25, 1]
+  ],
+  "cities": [
+    ["Roma", 12.51, 41.89, 1, "Rome"], ["Milano", 9.19, 45.46, 2, "Milan"], ["Torino", 7.69, 45.07, 3, "Turin"],
+    ["Venezia", 12.33, 45.44, 2, "Venice"], ["Napoli", 14.27, 40.85, 2, "Naples"], ["Firenze", 11.25, 43.78, 3, "Florence"],
+    ["Bologna", 11.34, 44.49, 3], ["Trento", 11.12, 46.07, 3], ["Trieste", 13.77, 45.65, 2], ["Udine", 13.24, 46.07, 3],
+    ["Vienna", 16.37, 48.21, 1], ["Budapest", 19.04, 47.5, 1], ["Praga", 14.42, 50.09, 2, "Prague"],
+    ["Leopoli", 24.03, 49.84, 2, "Lviv"], ["Cracovia", 19.94, 50.06, 3, "Kraków"], ["Sarajevo", 18.36, 43.85, 2],
+    ["Lubiana", 14.51, 46.05, 3, "Ljubljana"], ["Fiume", 14.44, 45.33, 3, "Rijeka"], ["Pola", 13.85, 44.87, 3, "Pula"],
+    ["Presburgo", 17.11, 48.15, 3, "Bratislava"], ["Berlino", 13.41, 52.52, 1, "Berlin"], ["Monaco", 11.58, 48.14, 2, "Munich"],
+    ["Strasburgo", 7.75, 48.58, 3, "Strasbourg"], ["Metz", 6.18, 49.12, 3], ["Breslavia", 17.03, 51.1, 3, "Wrocław"],
+    ["Danzica", 18.65, 54.35, 3, "Gdańsk"], ["Königsberg", 20.51, 54.71, 3, "Kaliningrad"], ["Parigi", 2.35, 48.85, 1, "Paris"],
+    ["Londra", -0.13, 51.51, 1, "London"], ["Bruxelles", 4.35, 50.85, 2, "Brussels"], ["Varsavia", 21.01, 52.23, 2, "Warsaw"],
+    ["San Pietroburgo", 30.31, 59.94, 1, "Saint Petersburg"], ["Mosca", 37.62, 55.75, 1, "Moscow"], ["Kiev", 30.52, 50.45, 2, "Kyiv"],
+    ["Costantinopoli", 28.95, 41.01, 1, "Istanbul"], ["Belgrado", 20.47, 44.8, 2, "Belgrade"], ["Bucarest", 26.11, 44.43, 2, "Bucharest"],
+    ["Sofia", 23.32, 42.7, 2], ["Atene", 23.72, 37.98, 2, "Athens"], ["Salonicco", 22.93, 40.64, 3, "Thessaloníki"],
+    ["Smirne", 27.14, 38.41, 3, "İzmir"], ["Cristiania", 10.75, 59.91, 2, "Oslo"], ["Madrid", -3.7, 40.42, 2]
+  ],
+  "towns": [
+    ["Gorizia", 13.622, 45.941, 1], ["Cividale", 13.429, 46.09, 1, "Cividale del Friuli"], ["Monfalcone", 13.533, 45.805, 1],
+    ["Tarvisio", 13.578, 46.505, 1], ["Cormons", 13.467, 45.955, 2], ["Palmanova", 13.31, 45.905, 2],
+    ["Caporetto", 13.579, 46.248, 1, "Kobarid"], ["Tolmino", 13.733, 46.183, 1, "Tolmin"], ["Plezzo", 13.552, 46.338, 1, "Bovec"],
+    ["Canale", 13.635, 46.087, 2, "Kanal"], ["Volzana", 13.708, 46.175, 3, "Volče"]
+  ],
+  "peaks": [
+    ["Monte Nero", 13.6597, 46.2661, 1, "Krn"], ["Tricorno", 13.8367, 46.3783, 1, "Triglav"], ["Monte Canin", 13.44, 46.36, 1, "Canin"],
+    ["Matajur", 13.529, 46.212, 2, "Matajur"], ["Monte Sabotino", 13.632, 45.987, 2, "Sabotin"], ["Mangart", 13.654, 46.44, 2, "Mangart"]
+  ]
+}

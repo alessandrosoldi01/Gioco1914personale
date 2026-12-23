@@ -1,4 +1,8 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { FeatureCollection, Point } from 'geojson';
+import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import places from '../data/places.json';
+
+export const LABEL_FONT = 'Old Standard TT';
 
 type Bounds = [west: number, south: number, east: number, north: number];
 const WORLD: Bounds = [-180, -85.05, 180, 85.05];
@@ -6,6 +10,65 @@ const WORLD: Bounds = [-180, -85.05, 180, 85.05];
 /** Zoom-dependent opacity ramp. */
 const fade = (from: number, to: number, max = 1) =>
   ['interpolate', ['linear'], ['zoom'], from, 0, to, max] as unknown as number;
+
+type PlaceKind = keyof typeof places;
+
+/** Zoom at which ranks 1, 2, 3 and 4 appear. */
+const RANKS: Record<PlaceKind, [number, number, number, number]> = {
+  countries: [1.6, 2.3, 3.4, 4.6],
+  cities: [4, 5, 6, 6],
+  towns: [8.6, 9.6, 11, 11],
+  peaks: [9, 10, 11, 11],
+};
+
+const PLACES: FeatureCollection<Point> = {
+  type: 'FeatureCollection',
+  features: Object.entries(places).flatMap(([kind, rows]) =>
+    (rows as (string | number)[][]).map(([name, lon, lat, rank]) => ({
+      type: 'Feature' as const,
+      properties: { kind, name, rank },
+      geometry: { type: 'Point' as const, coordinates: [lon as number, lat as number] },
+    })),
+  ),
+};
+
+/** Lettering in the manner of a printed atlas: ink with a paper edge. */
+function names(
+  kind: PlaceKind,
+  zooms: [from: number, to: number],
+  size: unknown,
+  layout: object = {},
+  paint: object = {},
+): LayerSpecification {
+  return {
+    id: `names-${kind}`,
+    type: 'symbol',
+    source: 'places',
+    filter: ['all', ['==', ['get', 'kind'], kind], byRank(...RANKS[kind])],
+    minzoom: zooms[0],
+    maxzoom: zooms[1],
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-font': [LABEL_FONT],
+      'text-size': size as ExpressionSpecification,
+      'symbol-sort-key': ['get', 'rank'],
+      'text-padding': 6,
+      ...layout,
+    },
+    paint: { 'text-color': '#f4f2e6', 'text-halo-color': 'rgba(14, 22, 26, 0.85)', 'text-halo-width': 1.3, ...paint },
+  };
+}
+
+/** Lesser places appear as the camera comes closer. */
+const byRank = (first: number, second: number, third: number, fourth = third): ExpressionSpecification => [
+  'step', ['zoom'], ['<=', ['get', 'rank'], 0],
+  first, ['<=', ['get', 'rank'], 1],
+  second, ['<=', ['get', 'rank'], 2],
+  third, ['<=', ['get', 'rank'], 3],
+  fourth + 0.001, true,
+] as unknown as ExpressionSpecification;
+
+const DOT = { 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.5, 'text-justify': 'auto' };
 
 export function createStyle(base: string): StyleSpecification {
   const raster = (archive: string, minzoom: number, maxzoom: number, bounds: Bounds = WORLD) => ({
@@ -23,6 +86,9 @@ export function createStyle(base: string): StyleSpecification {
       world: raster('world', 0, 5),
       europe: raster('europe', 6, 7, [-12, 33, 46, 63]),
       ground: raster('ground', 8, 10, [12.35, 45.35, 14.45, 46.8]),
+      valley: { ...raster('ground-valley', 13, 13, [13.52, 46.1, 13.8, 46.35]), tileSize: 256 },
+      places: { type: 'geojson', data: PLACES },
+      arrow: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       isonzo: raster('ground-isonzo', 11, 12, [13.2, 45.72, 13.88, 46.42]),
       relief: {
         type: 'raster-dem',
@@ -68,6 +134,13 @@ export function createStyle(base: string): StyleSpecification {
         paint: { 'raster-opacity': fade(10.2, 11), 'raster-fade-duration': 150 },
       },
       {
+        id: 'valley',
+        type: 'raster',
+        source: 'valley',
+        minzoom: 11,
+        paint: { 'raster-opacity': fade(11.2, 11.9), 'raster-fade-duration': 150 },
+      },
+      {
         id: 'border-tint',
         type: 'line',
         source: 'borders',
@@ -93,6 +166,38 @@ export function createStyle(base: string): StyleSpecification {
           'line-opacity': 0.9,
         },
       },
+      {
+        id: 'arrow-edge',
+        type: 'line',
+        source: 'arrow',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#e3e9e1',
+          'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 1.2, 13, 9],
+          'line-blur': 2,
+          'line-opacity': 0.5,
+        },
+      },
+      {
+        id: 'arrow',
+        type: 'line',
+        source: 'arrow',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#2458b4',
+          'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 0.6, 13, 4.6],
+          'line-opacity': 0.88,
+        },
+      },
+      names('towns', [8.6, 24], 15, DOT),
+      names('peaks', [9, 24], 14, { 'text-anchor': 'bottom', 'text-offset': [0, -0.3] }, { 'text-color': '#ffffff' }),
+      names('cities', [4, 8.6], ['match', ['get', 'rank'], 1, 16, 14], DOT),
+      names(
+        'countries',
+        [1.6, 6.4],
+        ['interpolate', ['linear'], ['zoom'], 1.6, 13, 5, ['match', ['get', 'rank'], 1, 24, 18]],
+        { 'text-letter-spacing': 0.12, 'text-max-width': 7 },
+      ),
     ],
   };
 }

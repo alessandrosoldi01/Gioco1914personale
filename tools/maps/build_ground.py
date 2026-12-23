@@ -1,12 +1,14 @@
-"""Generated 1914 ground for the Isonzo: ground.pmtiles (z8-12), no modern imagery.
+"""Generated 1914 ground for the Isonzo: three archives (z8-13), no modern imagery.
 
 Relief drives everything: rivers come from flow accumulation, woods, meadows, rock and
 fields from height, slope and distance to water. Noise is keyed on world coordinates,
 so every zoom level shows the same fields and woods.
 """
 import heapq
+import json
 import math
 import os
+import sys
 
 import numba as nb
 import numpy as np
@@ -17,6 +19,8 @@ from common import RAW, TILE, cut, lats, lons, tile_range, write_pmtiles
 
 REGION = (12.35, 45.35, 14.45, 46.8)
 ISONZO = (13.2, 45.72, 13.88, 46.42)
+VALLEY = (13.52, 46.10, 13.80, 46.35)
+FOUNDED_LATER = {"Nova Gorica"}  # built after 1947
 
 
 @nb.njit(cache=True)
@@ -140,6 +144,51 @@ def rivers():
     return dem, dist.astype(np.float32), size.astype(np.float32)
 
 
+def towns(w, s, e, n):
+    """Real settlements (GeoNames) as lon, lat, radius in metres. Sizes shrunk to 1914."""
+    with open(f"{RAW}/geo/cities500.json") as f:
+        cities = json.load(f).values()
+    return [
+        (c["longitude"], c["latitude"], min(1100.0, 95 + 5.2 * math.sqrt(max(c["population"], 60))))
+        for c in cities
+        if w < c["longitude"] < e and s < c["latitude"] < n and c["name"] not in FOUNDED_LATER
+    ]
+
+
+@nb.njit(parallel=True, cache=True)
+def houses(xs, ys, tx, ty, tr, pixel):
+    """Built ground 0..1, roof tone 0..1 and roof side, for small houses packed along lanes."""
+    out = np.zeros((ys.size, xs.size, 3), np.float32)
+    lot = max(17.0, pixel * 1.25)
+    for r in nb.prange(ys.size):
+        for c in range(xs.size):
+            for t in range(tx.size):
+                dx, dy = xs[c] - tx[t], ys[r] - ty[t]
+                reach = tr[t] * 1.7
+                if abs(dx) > reach or abs(dy) > reach:
+                    continue
+                turn = _hash(t, 3, 21) * math.pi
+                u = dx * math.cos(turn) + dy * math.sin(turn)
+                v = -dx * math.sin(turn) + dy * math.cos(turn)
+                # Villages grow along the road: longer than wide, with ragged edges.
+                wave = 0.75 + 0.5 * _hash(int(math.floor(math.atan2(v, u) * 4)), t, 22)
+                d = math.sqrt((u / 1.35) ** 2 + (v * 1.25) ** 2) / (tr[t] * wave)
+                if d > 1:
+                    continue
+                street = min(abs(v), abs(u - tr[t] * 0.18), abs(v - tr[t] * 0.5) + 2)
+                iu, iv = int(math.floor(u / lot)), int(math.floor(v / lot))
+                fu, fv = u / lot - iu, v / lot - iv
+                full = _hash(iu, iv, 23 + t) < 0.92 - 0.75 * d
+                inside = 0.12 < fu < 0.92 and 0.14 < fv < 0.90
+                out[r, c, 0] = max(out[r, c, 0], 1 - d * d)
+                if street < max(3.5, pixel * 0.5):
+                    out[r, c, 1] = -1
+                elif full and inside:
+                    out[r, c, 1] = 0.25 + 0.75 * _hash(iu, iv, 24 + t)
+                    out[r, c, 2] = 1.0 if fv > 0.5 else -1.0
+    return out
+
+
 def paint(fine, flow, x0, y0, nx, ny, z):
     lon, lat = lons(x0, nx, z), lats(y0, ny, z)
     k = math.cos(math.radians(46))
@@ -148,7 +197,7 @@ def paint(fine, flow, x0, y0, nx, ny, z):
     rows, cols = (47 - lat) * 3600 - 0.5, (lon - 12) * 3600 - 0.5
     grid = np.meshgrid(rows, cols, indexing="ij")
     h = map_coordinates(fine, grid, order=1, mode="nearest").astype(np.float32)
-    h = gaussian_filter(h, 1.4 if z >= 12 else 0.6)
+    h = gaussian_filter(h, {12: 1.4, 13: 2.8}.get(z, 0.6))
     gy, gx = np.gradient(h, pixel)
     slope = np.hypot(gx, gy)
     dem, dist, size = flow
@@ -163,6 +212,8 @@ def paint(fine, flow, x0, y0, nx, ny, z):
     broad = n(5200, 1) * 0.6 + n(1900, 2) * 0.4
     medium = n(620, 3) * 0.6 + n(240, 4) * 0.4
     fine_n = n(90, 5) * 0.55 + n(38, 6) * 0.45
+
+    crown = n(21, 8) * 0.6 + n(10.5, 9) * 0.4  # single tree tops, closest level only
 
     # Fields: hay, stubble, maize, ploughed earth, vines.
     ident, edge = parcels(xs, ys, n(900, 7) - 0.5, 760.0, 11)
@@ -200,7 +251,7 @@ def paint(fine, flow, x0, y0, nx, ny, z):
     tree = np.empty_like(rgb)
     tree[:] = [58, 76, 42]
     tree = mix(tree, [40, 60, 44], smooth(700, 1300, h))
-    tree *= (0.72 + 0.56 * fine_n)[..., None]
+    tree *= (0.50 + 0.56 * fine_n + 0.44 * crown)[..., None]
     rgb = rgb + (tree - rgb) * (wood * 0.94)[..., None]
 
     # Bare rock and scree.
@@ -208,7 +259,7 @@ def paint(fine, flow, x0, y0, nx, ny, z):
     rock = np.maximum(rock, smooth(1750, 2150, h + 500 * (medium - 0.5)) * smooth(0.25, 0.5, slope))
     stone = np.empty_like(rgb)
     stone[:] = [164, 160, 148]
-    stone *= (0.80 + 0.40 * fine_n)[..., None]
+    stone *= (0.65 + 0.40 * fine_n + 0.30 * crown)[..., None]
     rgb = rgb + (stone - rgb) * (rock * 0.9)[..., None]
 
     # Rivers: gravel bed where the plain is flat, water in the middle.
@@ -222,6 +273,22 @@ def paint(fine, flow, x0, y0, nx, ny, z):
     strength = np.clip(width / pixel * 1.4, 0, 1)
     water = (1 - smooth(width - soft, width + soft, dist)) * strength * (h > 0.3)
     rgb = mix(rgb, [66, 116, 114], water * 0.9)
+
+    # Towns and villages of the time: tiled roofs, lanes, gardens. No modern sprawl.
+    if z >= 11:
+        spots = towns(lon[0], lat[-1], lon[-1], lat[0])
+        if spots:
+            tx = np.array([p[0] * 111320 * k for p in spots])
+            ty = np.array([p[1] * 111320 for p in spots])
+            built = houses(xs, ys, tx, ty, np.array([p[2] for p in spots]), pixel)
+            dry = (h > 0.3) * (1 - np.clip(water * 1.5, 0, 1))
+            rgb = mix(rgb, [128, 122, 86], np.clip(built[..., 0] * 1.4, 0, 0.7) * dry)
+            roof = built[..., 1]
+            tone = np.empty_like(rgb)
+            tone[:] = [150, 92, 66]
+            tone = mix(tone, [196, 152, 116], np.clip(roof, 0, 1)) * (1 - 0.16 * built[..., 2])[..., None]
+            rgb = np.where(((roof > 0) & (dry > 0.6))[..., None], tone, rgb)
+            rgb = mix(rgb, [186, 174, 146], (roof < 0) * 0.75 * dry)
 
     # Lagoon and sea.
     sea = 1 - smooth(0.0, 0.5, gaussian_filter(h, 1.2))
@@ -242,8 +309,8 @@ def paint(fine, flow, x0, y0, nx, ny, z):
 
     rgb = 255 * (np.clip(rgb, 0, 255) / 255) ** 0.86 * np.array([1.05, 1.01, 0.96], np.float32)
 
-    w, s, e, nn = REGION if z <= 10 else ISONZO
-    f = 0.30 if z <= 10 else 0.05
+    w, s, e, nn = REGION if z <= 10 else ISONZO if z <= 12 else VALLEY
+    f = 0.30 if z <= 10 else 0.05 if z <= 12 else 0.02
     warp = (broad - 0.5) * f * 0.8
     ax = np.minimum(lon - w, e - lon)[None, :] + warp
     ay = np.minimum(lat - s, nn - lat)[:, None] + warp
@@ -251,17 +318,24 @@ def paint(fine, flow, x0, y0, nx, ny, z):
     return np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8)
 
 
-def main():
+def main(only=None):
     fine = fine_mosaic()
     flow = rivers()
-    region, isonzo = {}, {}
-    for z in range(8, 13):
-        x0, y0, x1, y1 = tile_range(REGION if z <= 10 else ISONZO, z)
-        img = paint(fine, flow, x0, y0, (x1 - x0) * TILE, (y1 - y0) * TILE, z)
-        (region if z <= 10 else isonzo).update(cut(img, x0, y0, z, quality=78, method=4))
-    write_pmtiles("ground.pmtiles", region, REGION)
-    write_pmtiles("ground-isonzo.pmtiles", isonzo, ISONZO)
+    sets = {
+        "ground.pmtiles": (REGION, (8, 9, 10)),
+        "ground-isonzo.pmtiles": (ISONZO, (11, 12)),
+        "ground-valley.pmtiles": (VALLEY, (13,)),
+    }
+    for name, (bounds, zooms) in sets.items():
+        if only and name not in only:
+            continue
+        tiles = {}
+        for z in zooms:
+            x0, y0, x1, y1 = tile_range(bounds, z)
+            img = paint(fine, flow, x0, y0, (x1 - x0) * TILE, (y1 - y0) * TILE, z)
+            tiles |= cut(img, x0, y0, z, quality=78, method=4)
+        write_pmtiles(name, tiles, bounds)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
