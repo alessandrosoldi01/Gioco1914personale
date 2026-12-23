@@ -19,14 +19,15 @@ const RANKS: Record<PlaceKind, [number, number, number, number]> = {
   cities: [4, 5, 6, 6],
   towns: [8.6, 9.6, 11, 11],
   peaks: [9, 10, 11, 11],
+  battles: [3.6, 5, 6.2, 6.2],
 };
 
 const PLACES: FeatureCollection<Point> = {
   type: 'FeatureCollection',
   features: Object.entries(places).flatMap(([kind, rows]) =>
-    (rows as (string | number)[][]).map(([name, lon, lat, rank]) => ({
+    (rows as (string | number)[][]).map(([name, lon, lat, rank, note]) => ({
       type: 'Feature' as const,
-      properties: { kind, name, rank },
+      properties: kind === 'battles' ? { kind, name, rank, years: note } : { kind, name, rank },
       geometry: { type: 'Point' as const, coordinates: [lon as number, lat as number] },
     })),
   ),
@@ -167,30 +168,37 @@ export function createStyle(base: string): StyleSpecification {
         },
       },
       {
+        id: 'arrow',
+        type: 'fill',
+        source: 'arrow',
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'fill-color': '#2a62c4', 'fill-opacity': 0.78, 'fill-antialias': false },
+      },
+      {
         id: 'arrow-edge',
         type: 'line',
         source: 'arrow',
+        filter: ['==', ['geometry-type'], 'LineString'],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
           'line-color': '#e3e9e1',
-          'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 1.2, 13, 9],
-          'line-blur': 2,
-          'line-opacity': 0.5,
-        },
-      },
-      {
-        id: 'arrow',
-        type: 'line',
-        source: 'arrow',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': '#2458b4',
-          'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 0.6, 13, 4.6],
-          'line-opacity': 0.88,
+          'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 0.8, 13, 4],
+          'line-opacity': 0.9,
         },
       },
       names('towns', [8.6, 24], 15, DOT),
       names('peaks', [9, 24], 14, { 'text-anchor': 'bottom', 'text-offset': [0, -0.3] }, { 'text-color': '#ffffff' }),
+      names(
+        'battles',
+        [3.6, 11.5],
+        ['interpolate', ['linear'], ['zoom'], 4, 13, 8, 17],
+        {
+          ...DOT,
+          'text-field': ['format', ['get', 'name'], {}, '\n', {}, ['get', 'years'], { 'font-scale': 0.78 }],
+          'text-radial-offset': 0.2,
+        },
+        { 'text-color': '#ffc9b8', 'text-halo-color': 'rgba(74, 14, 10, 0.9)' },
+      ),
       names('cities', [4, 8.6], ['match', ['get', 'rank'], 1, 16, 14], DOT),
       names(
         'countries',

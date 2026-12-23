@@ -23,4 +23,5 @@ Single-player WW1 strategy game for one person's iPhone. The full brief is `PROM
 
 ## Documents
 - `docs/STATUS.md` where we are, read first. `docs/DECISIONS.md` choices and reasons.
+- `docs/PHASE1.md` plan of the current phase.
 - `docs/MAP.md` map sources and pipeline. `docs/PLACEHOLDERS.md` provisional content.

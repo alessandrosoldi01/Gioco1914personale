@@ -6,4 +6,5 @@
 - Countries keep the source's divisions: Finland is drawn apart from Russia, Ireland apart from the United Kingdom.
 - The Monte Nero arrow is a fixed example, not a player's order.
 - Smaller hamlets missing from GeoNames are not drawn.
+- Six battle years still lack a source, see `docs/MAP.md`.
 - Outside Europe only the main countries are named.

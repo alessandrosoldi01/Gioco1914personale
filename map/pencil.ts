@@ -1,14 +1,12 @@
-import type { Feature, FeatureCollection, MultiLineString } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson';
 
 type Point = [x: number, y: number];
 
 const KM_PER_DEGREE = 111.32;
-/** Offsets of the overlapping strokes that make one thick pencil line, in half widths. */
-const STROKES = [-0.72, -0.44, -0.16, 0.14, 0.42, 0.7];
-
+const SAMPLES = 60;
 /** Repeatable irregularity: the same arrow is drawn the same way every time. */
 const wobble = (seed: number, t: number) =>
-  Math.sin(t * 9.1 + seed * 2.7) * 0.6 + Math.sin(t * 23.7 + seed * 5.3) * 0.4;
+  Math.sin(t * 7.1 + seed * 2.7) * 0.6 + Math.sin(t * 17.3 + seed * 5.3) * 0.4;
 
 /** Catmull-Rom curve through the points, evenly sampled by parameter. */
 function curve(points: Point[], steps: number): Point[] {
@@ -28,61 +26,68 @@ function curve(points: Point[], steps: number): Point[] {
   });
 }
 
+const distance = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+function normalAt(spine: Point[], i: number): Point {
+  const a = spine[Math.max(0, i - 1)]!;
+  const b = spine[Math.min(spine.length - 1, i + 1)]!;
+  const length = distance(a, b) || 1;
+  return [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+}
+
 /**
- * A staff-map attack arrow as pencil strokes. `path` is in degrees, `width` in km.
- * `progress` runs 0..1: the shaft grows first, the head closes it.
+ * A staff-map attack arrow: one body, broad at the start line and tapering to the neck,
+ * with a solid head. `path` is in degrees, `width` in km, `progress` runs 0..1.
+ * Returns the filled shape and its outline, which the map draws a little darker.
  */
-export function pencilArrow(path: Point[], width: number, progress: number): FeatureCollection<MultiLineString> {
+export function pencilArrow(path: Point[], width: number, progress: number): FeatureCollection<Polygon | LineString> {
+  if (progress <= 0) return { type: 'FeatureCollection', features: [] };
   const lat0 = path[0]![1];
   const kx = KM_PER_DEGREE * Math.cos((lat0 * Math.PI) / 180);
-  const spine = curve(path.map(([x, y]) => [x * kx, y * KM_PER_DEGREE]), 60);
-  const normal = (i: number): Point => {
-    const a = spine[Math.max(0, i - 1)]!;
-    const b = spine[Math.min(spine.length - 1, i + 1)]!;
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
-  };
-  const degrees = ([x, y]: Point): Point => [x / kx, y / KM_PER_DEGREE];
+  const spine = curve(path.map(([x, y]) => [x * kx, y * KM_PER_DEGREE]), SAMPLES);
 
-  const shaft = Math.min(1, progress / 0.8);
-  const head = Math.max(0, (progress - 0.8) / 0.2);
-  const drawn = Math.floor(shaft * (spine.length - 1));
-  const lines: Point[][] = [];
-  if (drawn > 0) {
-    STROKES.forEach((offset, seed) => {
-      lines.push(
-        spine.slice(0, drawn + 1).map((p, i) => {
-          const t = i / (spine.length - 1);
-          const half = (width / 2) * (1 - 0.45 * t); // wide at the start line, narrow at the point
-          const side = half * (offset + 0.13 * wobble(seed, t));
-          const n = normal(i);
-          return degrees([p[0] + n[0] * side, p[1] + n[1] * side]);
-        }),
-      );
-    });
+  // The whole arrow advances: the head is always at the front of what is drawn.
+  const front = Math.max(4, Math.round(progress * SAMPLES));
+  const headLength = Math.min(width * 1.5, distance(spine[0]!, spine[front]!) * 0.6);
+  let neck = front;
+  while (neck > 1 && distance(spine[neck]!, spine[front]!) < headLength) neck--;
+
+  const left: Point[] = [];
+  const right: Point[] = [];
+  for (let i = 0; i <= neck; i++) {
+    const t = i / SAMPLES;
+    const half = (width / 2) * (1 - 0.5 * t);
+    const n = normalAt(spine, i);
+    const p = spine[i]!;
+    const l = half * (1 + 0.07 * wobble(1, t));
+    const r = half * (1 + 0.07 * wobble(2, t));
+    left.push([p[0] + n[0] * l, p[1] + n[1] * l]);
+    right.push([p[0] - n[0] * r, p[1] - n[1] * r]);
   }
-  if (head > 0) {
-    const tip = spine[spine.length - 1]!;
-    const n = normal(spine.length - 1);
-    const back: Point = [-n[1], n[0]]; // from the tip towards the start
-    const size = width * 1.3;
-    for (const side of [1, -1]) {
-      for (let stroke = 0; stroke < 4; stroke++) {
-        const reach = size * head * (1 - 0.05 * stroke);
-        const shift = stroke * width * 0.13;
-        const start: Point = [tip[0] + back[0] * shift, tip[1] + back[1] * shift];
-        const end: Point = [
-          start[0] + back[0] * reach + n[0] * side * reach * 0.8,
-          start[1] + back[1] * reach + n[1] * side * reach * 0.8,
-        ];
-        lines.push([degrees(start), degrees(end)]);
-      }
-    }
-  }
-  const feature: Feature<MultiLineString> = {
+  const base = spine[neck]!;
+  const tip = spine[front]!;
+  const length = distance(base, tip) || 1;
+  const across: Point = [-(tip[1] - base[1]) / length, (tip[0] - base[0]) / length];
+  const wing = width * 0.62;
+  const outline: Point[] = [
+    ...left,
+    [base[0] + across[0] * wing, base[1] + across[1] * wing],
+    tip,
+    [base[0] - across[0] * wing, base[1] - across[1] * wing],
+    ...right.reverse(),
+  ];
+  outline.push(outline[0]!);
+  const ring = outline.map(([x, y]): Point => [x / kx, y / KM_PER_DEGREE]);
+  const feature = <T extends Polygon | LineString>(geometry: T): Feature<T> => ({
     type: 'Feature',
     properties: {},
-    geometry: { type: 'MultiLineString', coordinates: lines },
+    geometry,
+  });
+  return {
+    type: 'FeatureCollection',
+    features: [
+      feature({ type: 'Polygon', coordinates: [ring] }),
+      feature({ type: 'LineString', coordinates: ring }),
+    ],
   };
-  return { type: 'FeatureCollection', features: lines.length ? [feature] : [] };
 }
