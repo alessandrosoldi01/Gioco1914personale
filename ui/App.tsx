@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { newCampaign } from '../engine/setup';
+import type { NationId } from '../engine/types';
+import { clearSave, loadSave, type Save, writeSave } from '../platform/save';
 import { createWorld, loadLabelFont, type FlightReport, type World } from '../map/world';
 import { Credits } from './Credits';
 import { MapDownload } from './MapDownload';
-import { text } from './text';
+import { text, type TextKey } from './text';
+import { Game } from './game/Game';
+import { date, nation } from './game/format';
+import { emptyOrders } from './game/model';
 
 type Place = 'globe' | 'isonzo';
+type Screen = 'home' | 'choose' | 'game';
+const PLAYABLE: NationId[] = ['germany', 'italy', 'france', 'uk'];
 type Status = 'loading' | 'ready' | 'offline' | 'unsupported';
 
 export function App() {
@@ -15,6 +23,24 @@ export function App() {
   const [moving, setMoving] = useState(false);
   const [frames, setFrames] = useState<FlightReport | null>(null);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [screen, setScreen] = useState<Screen>('home');
+  const [saved, setSaved] = useState<Save | null>(null);
+  const [replacing, setReplacing] = useState(false);
+
+  useEffect(() => {
+    if (screen !== 'home') return;
+    setReplacing(false);
+    loadSave().then(setSaved, () => setSaved(null));
+  }, [screen]);
+
+  const start = async (player: NationId) => {
+    const game: Save = { version: 1, campaign: newCampaign({ seed: Date.now() % 2147483647, player }), orders: emptyOrders(), moves: null, report: false };
+    void navigator.storage?.persist?.();
+    // Without storage the game still plays; the game screen says that it cannot save.
+    await writeSave(game).catch(console.warn);
+    setSaved(game);
+    setScreen('game');
+  };
 
   useEffect(() => {
     let closed = false;
@@ -37,8 +63,7 @@ export function App() {
     };
   }, []);
 
-  const travel = async () => {
-    const to: Place = place === 'globe' ? 'isonzo' : 'globe';
+  const fly = async (to: Place) => {
     setMoving(true);
     setPlace(to);
     const summary = await world.current!.travel(to);
@@ -53,7 +78,37 @@ export function App() {
   return (
     <>
       <div ref={container} className="map" />
-      {status === 'offline' || status === 'unsupported' ? (
+      {screen === 'game' && saved && world.current ? (
+        <Game
+          board={world.current.board}
+          initial={saved}
+          onExit={() => {
+            setScreen('home');
+            void fly('globe');
+          }}
+          onNew={() => {
+            void clearSave().then(() => setSaved(null));
+            setScreen('choose');
+          }}
+        />
+      ) : screen === 'choose' ? (
+        <section className="sheet tall">
+          <header>
+            <h1>{text('choose')}</h1>
+            <button className="link" onClick={() => setScreen('home')}>
+              {text('back')}
+            </button>
+          </header>
+          <div className="scroll">
+            {PLAYABLE.map((id) => (
+              <button className="row" key={id} onClick={() => void start(id)}>
+                <strong>{nation(id)}</strong>
+                <span>{text(`pitch_${id}` as TextKey)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : status === 'offline' || status === 'unsupported' ? (
         <section className="sheet" role="alert">
           <h1>{text('error_title')}</h1>
           <p>{text(status === 'offline' ? 'error_body' : 'error_graphics')}</p>
@@ -68,7 +123,20 @@ export function App() {
           <h1 aria-live="polite">
             {status === 'loading' ? text('loading') : text(place === 'globe' ? 'where_globe' : 'where_isonzo')}
           </h1>
-          <button className="order" disabled={status !== 'ready' || moving} onClick={() => void travel()}>
+          {saved && !saved.campaign.over && (
+            <button className="order" disabled={status !== 'ready' || moving} onClick={() => setScreen('game')}>
+              {text('continue_game', { nation: nation(saved.campaign.player!), date: date(saved.campaign.turn) })}
+            </button>
+          )}
+          <button
+            className={saved && !saved.campaign.over ? 'choice wide' : 'order'}
+            disabled={status !== 'ready' || moving}
+            onClick={() => (saved && !saved.campaign.over && !replacing ? setReplacing(true) : setScreen('choose'))}
+          >
+            {text('new_game')}
+          </button>
+          {replacing && <p role="alert">{text('new_replaces')}</p>}
+          <button className="link" disabled={status !== 'ready' || moving} onClick={() => void fly(place === 'globe' ? 'isonzo' : 'globe')}>
             {action}
           </button>
           <MapDownload world={status === 'ready' ? world.current : null} />

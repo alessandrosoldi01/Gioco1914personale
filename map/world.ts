@@ -1,5 +1,6 @@
 import { addProtocol, type GeoJSONSource, Map as MapLibre, setWorkerUrl, type CameraOptions } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { createBoard, type Board } from './board';
 import { lowerPixelRatio, summarizeFrames, type FrameSummary } from './frames';
 import { openLibrary } from './library';
 import { pencilArrow } from './pencil';
@@ -27,6 +28,8 @@ export interface FlightReport extends FrameSummary {
 }
 
 export interface World {
+  /** The game drawn over the planet. */
+  board: Board;
   travel(to: 'globe' | 'isonzo'): Promise<FlightReport | null>;
   pixelRatio(): number;
   storedBytes(): Promise<number>;
@@ -94,6 +97,7 @@ export function createWorld(container: HTMLElement, events: WorldEvents): World 
   });
 
   return {
+    board: createBoard(map, `${base}regions.json`),
     async travel(to) {
       const times: number[] = [];
       const zooms: number[] = [];

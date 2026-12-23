@@ -18,7 +18,7 @@ function offlineShell(): Plugin {
     name: 'offline-shell',
     apply: 'build',
     generateBundle(_, bundle) {
-      const statics = ['maps/borders.json', 'maps/sky.webp', 'manifest.webmanifest', 'icon-180.png'];
+      const statics = ['maps/borders.json', 'maps/regions.json', 'maps/sky.webp', 'manifest.webmanifest', 'icon-180.png'];
       const files = ['./', ...statics, ...Object.keys(bundle).filter((f) => !f.endsWith('.html') && !f.endsWith('.woff'))];
       const version = hash(
         JSON.stringify(files) +

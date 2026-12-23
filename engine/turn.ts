@@ -6,7 +6,7 @@ import { fade, habitOf, observe } from './memory';
 import { clamp, roll } from './rng';
 import { aimsOf } from './score';
 import { nationData } from './setup';
-import type { Army, ArmyOrder, Bloc, Campaign, NationId, NationOrders, PendingBattle } from './types';
+import type { Focus, Army, ArmyOrder, Bloc, Campaign, NationId, NationOrders, PendingBattle } from './types';
 import { blocOf, canAttack, monthOf, NATIONS, other, reachable, REGION, REGIONS, supplyMap, trenchLimit, VALUE } from './world';
 
 export interface TurnInput {
@@ -42,7 +42,7 @@ function checkOrder(state: Campaign, nation: NationId, id: string, order: ArmyOr
 }
 
 /** How the computer handles its own attack between two phases. */
-function computerMove(battle: Battle): Intervention {
+export function computerMove(battle: Battle): Intervention {
   const pace = (battle.progress - (battle.setup.ground ?? 0)) / battle.phase;
   if (pace < 9) return 'stop';
   if (!battle.reserveUsed && battle.phase === 2) return 'commit';
@@ -280,6 +280,14 @@ function occupy(state: Campaign, target: string, by: NationId, force: Army[], de
   for (const army of force) army.region = target;
 }
 
+/** Men, in thousands, that join at the end of the month: fewer when home regions are lost. */
+export function recruitsOf(state: Campaign, id: NationId, focus: Focus): number {
+  const home = REGIONS.filter((region) => region.owner === id);
+  const people = (list: typeof home) => list.reduce((sum, region) => sum + region.population, 0);
+  const held = people(home.filter((region) => state.regions[region.id]!.controller === id));
+  return nationData(id).recruits * balance.economy.focus[focus].men * (0.3 + 0.7 * (held / people(home)));
+}
+
 function endMonth(state: Campaign, orders: Partial<Record<NationId, NationOrders>>) {
   const supply = { entente: supplyMap(state, 'entente'), central: supplyMap(state, 'central') };
   for (const id of NATIONS) {
@@ -290,9 +298,7 @@ function endMonth(state: Campaign, orders: Partial<Record<NationId, NationOrders
     const data = nationData(id);
     let industry = 0;
     let people = 0;
-    let homeland = 0;
     for (const region of REGIONS) {
-      if (region.owner === id) homeland += region.population;
       if (state.regions[region.id]!.controller !== id) continue;
       // Conquered factories and people work badly for the new master.
       const share = (region.owner === id ? 1 : 0.4) * (1 - state.regions[region.id]!.scars * 0.5);
@@ -302,7 +308,7 @@ function endMonth(state: Campaign, orders: Partial<Record<NationId, NationOrders
     const armies = state.armies.filter((army) => army.nation === id);
     nation.shells += industry * data.output * money.shellsPerIndustry * focus.shells;
     nation.gold += (industry * data.output * money.goldPerIndustry + people * money.goldPerMillion) * focus.gold - total(armies) * money.goldPerThousandMen * (nation.bloc === 'neutral' ? 0.6 : 1);
-    nation.men += data.recruits * focus.men * (0.3 + 0.7 * (people / homeland));
+    nation.men += recruitsOf(state, id, order?.focus ?? 'balanced');
 
     if (order?.raise && state.regions[data.capital]!.controller === id && nation.men >= money.raise.men && nation.gold >= money.raise.gold && nation.shells >= money.raise.shells) {
       nation.men -= money.raise.men;

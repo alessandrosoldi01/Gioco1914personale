@@ -23,3 +23,8 @@
 - **The east uses the same regions and rules as the west**, with fewer and wider regions, instead of an abstract front: one set of rules, less code, and Russia ready for Phase 2.
 - **Steel, coal and grain wait for step 4.** The engine already runs gold, shells, men and morale.
 - **Chance has no hidden counter**: each roll depends on seed, month and place only.
+- **The engine runs on the interface thread**, unlike the brief: a whole month takes about 30 ms at worst in the simulator. Move it to a worker if the phone shows a pause.
+- **A save is the month's start plus the choices made since**, and the battle is replayed from there. Same save, same battle, so closing the app cannot change a result.
+- **One save slot**, written after every tap. Export and import come later.
+- **Neighbours follow the drawn map**: regions that do not touch are not linked, except by sea from Britain.
+- **Panels slide over the map** instead of shrinking it: the map keeps about 76% of the screen while no panel is open.

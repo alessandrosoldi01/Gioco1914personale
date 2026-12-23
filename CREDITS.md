@@ -15,6 +15,10 @@ https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contrib
 ## Confini del 1914: Historical National Boundaries
 Kropelnicki, Johnson, Kne, Lindberg (2022), Data Repository for the University of Minnesota. Licenza Creative Commons Attribution 3.0 United States. Modifiche nostre: tracciato semplificato, confine tra Italia e Austria-Ungheria ridisegnato dalle Alpi Carniche alla laguna di Grado.
 File: borders.json
+
+## Regioni di gioco
+Disegnate da noi a partire dai confini del 1914 qui sopra, dai fiumi e dalle coste di Natural Earth e dal rilievo Copernicus.
+File: regions.json
 https://doi.org/10.13020/146x-1412
 https://creativecommons.org/licenses/by/3.0/us/
 
