@@ -16,6 +16,20 @@ Same engine and rules for all four. The other three are played by the computer, 
 
 Austria-Hungary, Belgium, Russia and Serbia are computer only. The eastern and Serbian fronts are simplified in this phase: strength sent there and pressure received, without a detailed map of regions.
 
+## A world that develops by itself
+The user's stated goal: the game evolves on its own and changes with the choices made.
+
+1. **No script.** Every nation acts each turn on its own goals, fears and memory. History is the starting point, not the track: a different August leads to a different 1915.
+2. **Opponents that learn from the player.** Each commander keeps counts of what the player does (where, when, which doctrine, how reserves are used) and shifts its choices to counter it. Older habits fade. This is learning during play, on the phone.
+3. **Opponents trained beforehand.** The weights behind their decisions are found by playing thousands of campaigns between computers and keeping what works. Training runs in the cloud environment, the game ships only the resulting numbers.
+4. **Memory between campaigns**, optional and erasable: a new game can start with opponents who already know the player's style.
+
+Limits, so that the pillars hold:
+- Learned state is part of the save: same save, same orders, same result.
+- Opponents learn only from what they could see. No hidden bonuses.
+- Every adaptation can be explained in one sentence ("They expect an attack on the Isonzo: you struck there three times").
+- Learning is bounded, so that no opponent becomes unbeatable or erratic.
+
 ## Turn
 Morning report, decisions, confirmation, resolution. 2 to 5 minutes.
 
@@ -33,7 +47,7 @@ Morning report, decisions, confirmation, resolution. 2 to 5 minutes.
 ## Steps
 | # | Result to try | Model |
 |---|---|---|
-| 1 | Rules: `docs/COMBAT.md`, engine with tests, simulator of thousands of battles. Nothing to see on the phone | Opus |
+| 1 | Rules: `docs/COMBAT.md`, engine with tests, simulator of thousands of battles, first training of the opponents. Nothing to see on the phone | Opus |
 | 2 | **First playable game**: nation choice, regions, armies, orders, turn, enemy, save and resume. Plain outcome cards instead of the battle scene | Sonnet, enemy on Opus |
 | 3 | Battle scene: artillery, waves, smoke, craters, camera, reserves between phases | Opus for the technique, Sonnet for the rest |
 | 4 | Economy, railways and supplies visible on the map | Sonnet |

@@ -26,3 +26,4 @@ Still open: frame rate on the phone with clouds, names and arrow; whether the bl
 ## Requirements added by the user
 - All the major battles of the war must be in the game. Their places are on the map from now on (`battles` in `data/places.json`).
 - Practical gameplay matters more than polish of details.
+- The game must develop by itself and change with the player's choices, with opponents that learn. See `docs/PHASE1.md`.
