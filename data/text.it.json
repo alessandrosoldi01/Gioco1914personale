@@ -10,11 +10,19 @@
   "fluidity": "Fluidità",
   "fluidity_empty": "Fai un volo per misurarla",
   "fluidity_result": "{average} fps di media, minimo {lowest}",
-  "fluidity_detail": "Pausa più lunga {pause} ms, definizione {ratio}x",
+  "fluidity_detail": "Pausa {pause} ms, livello lento {zoom}, definizione {ratio}x",
   "credits": "Crediti",
-  "close": "Chiudi",
   "error_title": "La mappa non si è caricata",
   "error_body": "Controlla la connessione e riprova.",
   "retry": "Riprova",
-  "error_graphics": "Questo browser non riesce a disegnare la mappa in 3D. Aggiorna iOS e riprova."
+  "error_graphics": "Questo browser non riesce a disegnare la mappa in 3D. Aggiorna iOS e riprova.",
+  "close": "Chiudi",
+  "maps": "Mappe",
+  "maps_missing": "{size} MB, servono per giocare senza rete",
+  "maps_download": "Scarica",
+  "maps_progress": "{done} di {size} MB",
+  "maps_interrupted": "Interrotto a {done} di {size} MB",
+  "maps_full": "Spazio insufficiente: servono {size} MB liberi",
+  "maps_resume": "Riprendi",
+  "maps_stored": "Sul telefono, si gioca anche senza rete"
 }

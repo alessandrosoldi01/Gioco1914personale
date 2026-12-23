@@ -10,3 +10,6 @@
 - **Italian border redrawn from the Carnic Alps to the lagoon of Grado.** The source put Tarvisio, Cormons and Cervignano in Italy.
 - **OpenStreetMap not used.** Its share-alike licence would bind our derived data.
 - **Processed maps live in the repository** (about 77 MB) and are rebuilt rarely, because each rebuild stays in the history.
+- **Map reading and relief preparation run in a worker** (`map/worker.ts`), so they cannot delay a frame.
+- **Offline maps are stored in 2 MB pieces in IndexedDB**, keyed by content version. Downloads resume, and a changed map replaces the old one. The app itself is kept by `platform/sw.js`.
+- **The map download starts only on request**, so 74 MB never go through a mobile connection by surprise.

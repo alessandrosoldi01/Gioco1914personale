@@ -5,6 +5,8 @@ export interface FrameSummary {
   average: number;
   /** Lowest rate found in any half-second window. */
   lowest: number;
+  /** Index of the frame that closes that window. */
+  lowestFrame: number;
   /** Longest single pause, in milliseconds. */
   longestPause: number;
 }
@@ -19,6 +21,7 @@ export function summarizeFrames(times: readonly number[]): FrameSummary | null {
 
   let longestPause = 0;
   let lowest = Infinity;
+  let lowestFrame = 0;
   let start = 0;
   for (let end = 1; end < times.length; end++) {
     const now = times[end]!;
@@ -26,11 +29,16 @@ export function summarizeFrames(times: readonly number[]): FrameSummary | null {
     // Shortest run of frames that still covers a full window.
     while (now - times[start + 1]! >= WINDOW_MS) start++;
     const span = now - times[start]!;
-    if (span >= WINDOW_MS) lowest = Math.min(lowest, ((end - start) * 1000) / span);
+    const rate = ((end - start) * 1000) / span;
+    if (span >= WINDOW_MS && rate < lowest) {
+      lowest = rate;
+      lowestFrame = end;
+    }
   }
   return {
     average: ((times.length - 1) * 1000) / (last - first),
     lowest,
+    lowestFrame,
     longestPause,
   };
 }

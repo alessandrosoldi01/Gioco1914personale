@@ -1,8 +1,7 @@
 import { addProtocol, Map as MapLibre, setWorkerUrl, type CameraOptions } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { Protocol } from 'pmtiles';
 import { lowerPixelRatio, summarizeFrames, type FrameSummary } from './frames';
-import { createReliefProtocol } from './relief';
+import { openLibrary } from './library';
 import { createStyle } from './style';
 
 export const GLOBE: CameraOptions = { center: [14, 40], zoom: 1.12, pitch: 0, bearing: 0 };
@@ -14,9 +13,16 @@ const MAX_PIXEL_RATIO = 2;
 /** Below this rate a flight lowers the drawing resolution for the next one. */
 const SLOW_FPS = 40;
 
+export interface FlightReport extends FrameSummary {
+  /** Zoom level where the flight was slowest. */
+  slowestZoom: number;
+}
+
 export interface World {
-  travel(to: 'globe' | 'isonzo'): Promise<FrameSummary | null>;
+  travel(to: 'globe' | 'isonzo'): Promise<FlightReport | null>;
   pixelRatio(): number;
+  storedBytes(): Promise<number>;
+  download(progress: (bytes: number) => void): Promise<number>;
   destroy(): void;
 }
 
@@ -28,8 +34,8 @@ export interface WorldEvents {
 export function createWorld(container: HTMLElement, events: WorldEvents): World {
   const base = new URL('./maps/', document.baseURI).href;
   setWorkerUrl(workerUrl);
-  addProtocol('pmtiles', new Protocol().tile);
-  addProtocol('relief', createReliefProtocol(base));
+  const library = openLibrary(base);
+  addProtocol('maps', library.protocol);
 
   let ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
   let state: 'starting' | 'ready' | 'failed' = 'starting';
@@ -60,8 +66,10 @@ export function createWorld(container: HTMLElement, events: WorldEvents): World 
   return {
     async travel(to) {
       const times: number[] = [];
+      const zooms: number[] = [];
       let frame = requestAnimationFrame(function record(now) {
         times.push(now);
+        zooms.push(map.getZoom());
         frame = requestAnimationFrame(record);
       });
       const arrived = map.once('moveend');
@@ -73,9 +81,14 @@ export function createWorld(container: HTMLElement, events: WorldEvents): World 
         ratio = lowerPixelRatio(ratio);
         map.setPixelRatio(ratio);
       }
-      return summary;
+      return summary && { ...summary, slowestZoom: zooms[summary.lowestFrame]! };
     },
     pixelRatio: () => ratio,
-    destroy: () => map.remove(),
+    storedBytes: library.storedBytes,
+    download: library.download,
+    destroy() {
+      map.remove();
+      library.close();
+    },
   };
 }

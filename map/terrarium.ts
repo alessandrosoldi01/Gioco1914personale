@@ -12,12 +12,20 @@ export function encodeInto(out: Uint8ClampedArray, offset: number, metres: numbe
   out[offset + 3] = 255;
 }
 
+export function decodeAll(pixels: Uint8ClampedArray): Float32Array {
+  const heights = new Float32Array(pixels.length / 4);
+  for (let i = 0, p = 0; i < heights.length; i++, p += 4) {
+    heights[i] = decode(pixels[p]!, pixels[p + 1]!, pixels[p + 2]!);
+  }
+  return heights;
+}
+
 /**
  * Enlarge one square part of a height tile back to full size.
  * Heights are interpolated as numbers: blending the encoded colours would create spikes.
  */
 export function enlarge(
-  source: Uint8ClampedArray,
+  heights: Float32Array,
   size: number,
   left: number,
   top: number,
@@ -25,20 +33,21 @@ export function enlarge(
 ): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(size * size * 4);
   const scale = span / size;
-  const at = (x: number, y: number) => {
-    const i = (Math.min(size - 1, Math.max(0, y)) * size + Math.min(size - 1, Math.max(0, x))) * 4;
-    return decode(source[i]!, source[i + 1]!, source[i + 2]!);
-  };
+  const clamp = (v: number) => Math.min(size - 1, Math.max(0, v));
   for (let y = 0; y < size; y++) {
     const sy = top + (y + 0.5) * scale - 0.5;
     const y0 = Math.floor(sy);
     const fy = sy - y0;
+    const upperRow = clamp(y0) * size;
+    const lowerRow = clamp(y0 + 1) * size;
     for (let x = 0; x < size; x++) {
       const sx = left + (x + 0.5) * scale - 0.5;
       const x0 = Math.floor(sx);
       const fx = sx - x0;
-      const upper = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx;
-      const lower = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx;
+      const a = clamp(x0);
+      const b = clamp(x0 + 1);
+      const upper = heights[upperRow + a]! * (1 - fx) + heights[upperRow + b]! * fx;
+      const lower = heights[lowerRow + a]! * (1 - fx) + heights[lowerRow + b]! * fx;
       encodeInto(out, (y * size + x) * 4, upper * (1 - fy) + lower * fy);
     }
   }

@@ -1,28 +1,32 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
+type Bounds = [west: number, south: number, east: number, north: number];
+const WORLD: Bounds = [-180, -85.05, 180, 85.05];
+
 /** Zoom-dependent opacity ramp. */
 const fade = (from: number, to: number, max = 1) =>
   ['interpolate', ['linear'], ['zoom'], from, 0, to, max] as unknown as number;
 
 export function createStyle(base: string): StyleSpecification {
-  const raster = (file: string, minzoom: number, maxzoom: number) => ({
+  const raster = (archive: string, minzoom: number, maxzoom: number, bounds: Bounds = WORLD) => ({
     type: 'raster' as const,
-    url: `pmtiles://${base}${file}`,
+    tiles: [`maps://${archive}/{z}/{x}/{y}`],
     tileSize: 512,
     minzoom,
     maxzoom,
+    bounds,
   });
   return {
     version: 8,
     projection: { type: 'globe' },
     sources: {
-      world: raster('world.pmtiles', 0, 5),
-      europe: raster('europe.pmtiles', 6, 7),
-      ground: raster('ground.pmtiles', 8, 10),
-      isonzo: raster('ground-isonzo.pmtiles', 11, 12),
+      world: raster('world', 0, 5),
+      europe: raster('europe', 6, 7, [-12, 33, 46, 63]),
+      ground: raster('ground', 8, 10, [12.35, 45.35, 14.45, 46.8]),
+      isonzo: raster('ground-isonzo', 11, 12, [13.2, 45.72, 13.88, 46.42]),
       relief: {
         type: 'raster-dem',
-        tiles: ['relief://{z}/{x}/{y}'],
+        tiles: ['maps://heights/{z}/{x}/{y}'],
         tileSize: 512,
         maxzoom: 11,
         encoding: 'terrarium',

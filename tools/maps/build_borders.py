@@ -129,7 +129,7 @@ def main():
             belt = unary_union(parts)
             for ring in [poly.exterior, *poly.interiors]:
                 cut = lines(LineString(ring.coords).intersection(belt))
-                found.setdefault((owners[i], kind), []).extend(l.simplify(0.0006) for l in cut if l.length > 0.05)
+                found.setdefault((owners[i], kind), []).extend(l.simplify(0.0012) for l in cut if l.length > 0.05)
     features = [(name, kind, MultiLineString(ls)) for (name, kind), ls in found.items() if ls]
     out = [
         {
