@@ -20,3 +20,6 @@
 - **First arrow: the Italian climb to Monte Nero of June 1915.** Start point and route are schematic.
 - **Phase 1 offers four nations** (Germany, Italy, France, United Kingdom) at the user's request, over twelve turns from August 1914, instead of Italy alone over six.
 - **Opponents learn in two ways**: trained beforehand by self-play, and adapting to the player during the campaign with small, explainable counts. No online AI service and no large model on the phone: both would break the zero-cost, offline and "I always understand why" rules.
+- **The east uses the same regions and rules as the west**, with fewer and wider regions, instead of an abstract front: one set of rules, less code, and Russia ready for Phase 2.
+- **Steel, coal and grain wait for step 4.** The engine already runs gold, shells, men and morale.
+- **Chance has no hidden counter**: each roll depends on seed, month and place only.

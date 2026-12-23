@@ -1,0 +1,11 @@
+{
+  "default": {"odds":0.9,"loss":0.3,"exposure":0.4,"neutral":4,"memory":0.35,"defend":1,"home":1.5,"mass":1,"prepare":0.5,"depth":1,"reserve":0.1,"intensity":0.5,"shells":0.5,"entry":2.2,"beyond":0.65},
+  "austria": {"odds":0.95,"loss":0.894,"exposure":0.838,"neutral":14.954,"memory":0.381,"defend":0.905,"home":3,"mass":1.535,"prepare":0.78,"depth":0.704,"reserve":0,"intensity":0.578,"shells":0.219,"entry":2.939,"beyond":0.799},
+  "france": {"odds":1.148,"loss":0.992,"exposure":0.055,"neutral":14.014,"memory":0.398,"defend":1.393,"home":1.017,"mass":1.042,"prepare":0.633,"depth":1.414,"reserve":0.077,"intensity":0.432,"shells":1.069,"entry":1.765,"beyond":0.4},
+  "germany": {"odds":0.95,"loss":0.649,"exposure":0.058,"neutral":8.385,"memory":0.413,"defend":0.3,"home":2.158,"mass":2.263,"prepare":1.2,"depth":0.963,"reserve":0,"intensity":0.691,"shells":0.104,"entry":3.2,"beyond":0.824},
+  "uk": {"odds":0.95,"loss":1.5,"exposure":0.398,"neutral":6.588,"memory":0.665,"defend":0.3,"home":3,"mass":1.42,"prepare":1.124,"depth":1.194,"reserve":0,"intensity":0.599,"shells":0,"entry":2.979,"beyond":0.4},
+  "serbia": {"odds":1.58,"loss":1.068,"exposure":0,"neutral":4.067,"memory":0.35,"defend":0.942,"home":1.025,"mass":2.5,"prepare":0.931,"depth":3,"reserve":0,"intensity":0.314,"shells":0.753,"entry":1.7,"beyond":0.426},
+  "belgium": {"odds":0.95,"loss":1.5,"exposure":0.273,"neutral":5.838,"memory":0.657,"defend":0.3,"home":1.189,"mass":2.351,"prepare":0.109,"depth":0.3,"reserve":0.293,"intensity":0.941,"shells":1.155,"entry":3.088,"beyond":0.518},
+  "russia": {"odds":0.95,"loss":1.211,"exposure":0.4,"neutral":5.813,"memory":0.35,"defend":0.734,"home":1.183,"mass":1.048,"prepare":1.003,"depth":0.534,"reserve":0,"intensity":0.628,"shells":0,"entry":1.893,"beyond":0.599},
+  "italy": {"odds":1.302,"loss":0.053,"exposure":0.221,"neutral":1.711,"memory":0.377,"defend":0.486,"home":1.464,"mass":1.252,"prepare":0.375,"depth":0.873,"reserve":0.083,"intensity":0.396,"shells":0.671,"entry":1.954,"beyond":0.626}
+}

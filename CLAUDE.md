@@ -15,13 +15,16 @@ Single-player WW1 strategy game for one person's iPhone. The full brief is `PROM
 
 ## Commands
 - `npm run dev`, `npm test`, `npm run build`, `npm run preview`
+- `npm run sim`, `npm run sim:battles`, `npm run train`: balance and opponents, see `docs/COMBAT.md`
 - Map data: see `docs/MAP.md`
 
 ## Layout
 - `map/` globe, terrain, camera. `ui/` React interface. `data/` texts and balance. `tools/` data pipelines.
-- `platform/` service worker. `engine/` (pure, deterministic) and saves arrive with Phase 1.
+- `platform/` service worker. `engine/` game rules: pure, deterministic, no texts.
+- `tools/sim/` simulator and training.
 
 ## Documents
 - `docs/STATUS.md` where we are, read first. `docs/DECISIONS.md` choices and reasons.
 - `docs/PHASE1.md` plan of the current phase.
+- `docs/COMBAT.md` rules, opponents, simulator.
 - `docs/MAP.md` map sources and pipeline. `docs/PLACEHOLDERS.md` provisional content.

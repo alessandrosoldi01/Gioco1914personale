@@ -14,7 +14,7 @@ Campaign from August 1914 to July 1915, twelve monthly turns. Twelve instead of 
 
 Same engine and rules for all four. The other three are played by the computer, with the same information limits as the player.
 
-Austria-Hungary, Belgium, Russia and Serbia are computer only. The eastern and Serbian fronts are simplified in this phase: strength sent there and pressure received, without a detailed map of regions.
+Austria-Hungary, Belgium, Russia and Serbia are computer only. The eastern and Serbian fronts use the same rules with fewer, wider regions.
 
 ## A world that develops by itself
 The user's stated goal: the game evolves on its own and changes with the choices made.
@@ -34,7 +34,7 @@ Limits, so that the pillars hold:
 Morning report, decisions, confirmation, resolution. 2 to 5 minutes.
 
 ## Scope
-- About 40 regions: Belgium, northern and eastern France, western Germany, northern Italy, the Austrian border lands.
+- 67 regions, dense in the west and wide in the east: Belgium, northern and eastern France, western Germany, northern Italy, the Austrian border lands.
 - One battle engine with a playable scene (60-90 seconds, skippable, 3-second "outcome only" mode) on three grounds: plain, hills, mountain.
 - Battles take the name of the place: Liege, Marne, Ypres, Artois, Isonzo. They happen where the game leads, not by script.
 - Fine ground for the western front, made like the Isonzo one. Downloaded on request.
@@ -47,7 +47,7 @@ Morning report, decisions, confirmation, resolution. 2 to 5 minutes.
 ## Steps
 | # | Result to try | Model |
 |---|---|---|
-| 1 | Rules: `docs/COMBAT.md`, engine with tests, simulator of thousands of battles, first training of the opponents. Nothing to see on the phone | Opus |
+| 1 (done) | Rules: `docs/COMBAT.md`, engine with tests, simulator of thousands of battles, first training of the opponents. Nothing to see on the phone | Opus |
 | 2 | **First playable game**: nation choice, regions, armies, orders, turn, enemy, save and resume. Plain outcome cards instead of the battle scene | Sonnet, enemy on Opus |
 | 3 | Battle scene: artillery, waves, smoke, craters, camera, reserves between phases | Opus for the technique, Sonnet for the rest |
 | 4 | Economy, railways and supplies visible on the map | Sonnet |
