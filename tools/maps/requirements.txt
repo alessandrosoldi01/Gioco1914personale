@@ -1,0 +1,8 @@
+numpy
+scipy
+numba
+pillow
+rasterio
+pmtiles
+pyshp
+shapely
