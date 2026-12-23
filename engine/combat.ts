@@ -49,6 +49,14 @@ export interface Cause {
   value: number;
 }
 
+/** How things stood at the end of a phase; the first entry is the eve of the battle. */
+export interface Moment {
+  progress: number;
+  attackerLosses: number;
+  defenderLosses: number;
+  reserveUsed: boolean;
+}
+
 export interface Battle {
   setup: BattleSetup;
   phase: number;
@@ -60,6 +68,7 @@ export interface Battle {
   over: boolean;
   outcome: Outcome | null;
   causes: Cause[];
+  history: Moment[];
 }
 
 const PHASES = 3;
@@ -135,25 +144,29 @@ function fight(battle: Battle, move: Intervention): Battle {
   const strongest = [...factors, { id: 'chance' as const, value: chance }]
     .sort((x, y) => Math.abs(Math.log(y.value)) - Math.abs(Math.log(x.value)))
     .slice(0, 3);
+  const attackerLosses = battle.attackerLosses + engaged * share(rules.attackerLoss * intensity * odds ** -rules.lossPower);
+  const defenderLosses =
+    battle.defenderLosses + setup.defender.men * share(rules.defenderLoss * intensity * odds ** rules.lossPower);
   return {
     setup,
     phase: phase + 1,
     progress,
-    attackerLosses: battle.attackerLosses + engaged * share(rules.attackerLoss * intensity * odds ** -rules.lossPower),
-    defenderLosses:
-      battle.defenderLosses + setup.defender.men * share(rules.defenderLoss * intensity * odds ** rules.lossPower),
+    attackerLosses,
+    defenderLosses,
     reserveUsed,
     over,
     outcome: over ? outcomeOf(progress) : null,
     causes: strongest,
+    history: [...battle.history, { progress, attackerLosses, defenderLosses, reserveUsed }],
   };
 }
 
 /** Opens the battle and fights the first of its three phases. */
 export function startBattle(setup: BattleSetup): Battle {
   const reserveUsed = setup.attacker.reserve === 0;
+  const eve: Moment = { progress: setup.ground ?? 0, attackerLosses: 0, defenderLosses: 0, reserveUsed };
   return fight(
-    { setup, phase: 0, progress: setup.ground ?? 0, attackerLosses: 0, defenderLosses: 0, reserveUsed, over: false, outcome: null, causes: [] },
+    { setup, phase: 0, ...eve, over: false, outcome: null, causes: [], history: [eve] },
     'steady',
   );
 }

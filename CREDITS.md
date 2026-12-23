@@ -42,4 +42,5 @@ Jeremy Tribby. Licenza SIL Open Font License 1.1.
 https://openfontlicense.org
 
 ## Programmi
-MapLibre GL JS (BSD-3-Clause), PMTiles (BSD-3-Clause), React (MIT).
+MapLibre GL JS (BSD-3-Clause), PMTiles (BSD-3-Clause), React (MIT), Three.js (MIT).
+Soldati, mezzi, aerei e campi di battaglia sono disegnati da noi, senza modelli esterni.

@@ -1,15 +1,16 @@
 # Status
 
-**Phase 1, step 2 of 7 done: the first playable game.** Plan in `docs/PHASE1.md`, rules in `docs/COMBAT.md`. Phase 0 is closed. Target phone: iPhone 13.
+**Phase 1, step 3 of 7 done: the battle scene.** Plan in `docs/PHASE1.md`, rules in `docs/COMBAT.md`. Phase 0 is closed. Target phone: iPhone 13.
 
 ## Now
-- New game: choose Germany, Italy, France or the United Kingdom, give orders on the map or by buttons, close the month, decide battles phase by phase or take the outcome, read the report. Twelve months, then a verdict.
-- Saved after every tap, resumes in the middle of a battle, plays offline once the maps are stored.
-- `ui/game/` screens, `map/board.ts` regions and armies on the map, `platform/save.ts` saves, `engine/preview.ts` forecast before an attack.
-- Checked in headless Chromium: a full campaign with each nation, reload in mid-battle, offline start. Not checked on the iPhone.
+- The four nations can be played for twelve months, with autosave and offline play.
+- Battles run as one continuous 3D scene seen from above: men in national uniforms, trenches, wire, guns, machine guns, armoured cars or tanks, biplanes, craters. Reserves, pressure and retreat can be ordered while it runs.
+- The report shows the player's battles again, defensive ones included.
+- Armies on the map are groups of figures with their flag.
+- Checked in headless Chromium. Not checked on the iPhone, frame rate above all.
 
-## Next: step 3, the battle scene
-Only after the user has played step 2 and agrees. First listen to whether the choices are fun.
+## Next: step 4, economy and railways on the map
+Only after the user has judged the battles.
 
 ## Known limits
 - Markers of nearby armies overlap at the opening zoom.
@@ -21,6 +22,7 @@ Only after the user has played step 2 and agrees. First listen to whether the ch
 - Still open from Phase 0: frame rate on the phone with clouds and names; the black strip under the panel.
 
 ## Requirements added by the user
+- Battles in the manner of Defilade (a modern RTS on PC): seen from above, continuous, small soldiers in trenches with period uniforms, planes and tanks. Send the attack and watch the outcome.
 - All the major battles of the war must be in the game. Their places are on the map from now on (`battles` in `data/places.json`).
 - Practical gameplay matters more than polish of details.
 - The game must develop by itself and change with the player's choices, with opponents that learn. See `docs/PHASE1.md`.

@@ -19,6 +19,7 @@ Single-player WW1 strategy game for one person's iPhone. The full brief is `PROM
 - Map data: see `docs/MAP.md`
 
 ## Layout
+- `battle/` 3D battle scene and figures (Three.js): shows results, never decides them.
 - `map/` globe, terrain, camera. `ui/` React interface. `data/` texts and balance. `tools/` data pipelines.
 - `platform/` service worker, saves. `engine/` game rules: pure, deterministic, no texts.
 - `tools/sim/` simulator and training.

@@ -5,25 +5,29 @@ import { estimate, garrisonOf } from '../../engine/intel';
 import { computerMove, resumeTurn } from '../../engine/turn';
 import type { Campaign, NationId } from '../../engine/types';
 import { blocOf, REGION, REGIONS } from '../../engine/world';
+import { portraits } from '../../battle/portraits';
 import type { Board, BoardMarker, BoardView } from '../../map/board';
 import { writeSave, type Save } from '../../platform/save';
 import { text } from '../text';
-import { BattleCard } from './BattleCard';
+import { BattleView } from './BattleView';
 import { COLOR, date, key, region, round } from './format';
 import { emptyOrders, targets } from './model';
 import { Panel, type Selection } from './Panel';
 import { Ending, Report } from './Report';
 
 const THEATRE: Partial<Record<NationId, { center: [number, number]; zoom: number }>> = {
-  germany: { center: [8, 50], zoom: 4.6 },
-  france: { center: [5, 48.8], zoom: 5 },
-  uk: { center: [2.5, 50.8], zoom: 4.8 },
-  italy: { center: [11.8, 45.6], zoom: 5.4 },
+  germany: { center: [7.4, 50], zoom: 5.2 },
+  france: { center: [5.2, 49], zoom: 5.7 },
+  uk: { center: [2.8, 50.6], zoom: 5.2 },
+  italy: { center: [11.8, 45.8], zoom: 5.9 },
 };
 
 const NAMES = Object.fromEntries(REGIONS.map(({ id, name }) => [id, name]));
 /** Share of the window that an open panel hides, see `.dock .tall`. */
 const PANEL_SHARE = 0.48;
+
+/** Months from the start of the campaign to January 1915. */
+const NEW_YEAR = 12 - balance.campaign.firstMonth;
 
 function markersOf(state: Campaign, bloc: string): BoardMarker[] {
   const player = state.player!;
@@ -31,8 +35,9 @@ function markersOf(state: Campaign, bloc: string): BoardMarker[] {
   for (const { id } of REGIONS) {
     const here = state.armies.filter((army) => army.region === id);
     if (here.length === 0) continue;
-    const add = (side: BoardMarker['side'], men: number) =>
+    const add = (side: BoardMarker['side'], men: number, nation: NationId) =>
       markers.push({
+        image: portraits.get(nation, men, side === 'own' || side === 'ally', state.turn >= NEW_YEAR),
         region: id,
         side,
         label: side === 'enemy' || side === 'neutral' ? `~${round(men / 10) * 10}` : String(round(men)),
@@ -41,10 +46,10 @@ function markersOf(state: Campaign, bloc: string): BoardMarker[] {
     const sum = (list: typeof here) => list.reduce((total, army) => total + army.men, 0);
     const mine = here.filter((army) => army.nation === player);
     const friends = here.filter((army) => army.nation !== player && bloc !== 'neutral' && state.nations[army.nation].bloc === bloc);
-    if (mine.length) add('own', sum(mine));
-    if (friends.length) add('ally', sum(friends));
+    if (mine.length) add('own', sum(mine), player);
+    if (friends.length) add('ally', sum(friends), friends[0]!.nation);
     const strangers = here.length > mine.length + friends.length;
-    if (strangers) add(bloc === 'neutral' || blocOf(state, id) === 'neutral' ? 'neutral' : 'enemy', estimate(state, player, id).mid - garrisonOf(state, id));
+    if (strangers) add(bloc === 'neutral' || blocOf(state, id) === 'neutral' ? 'neutral' : 'enemy', estimate(state, player, id).mid - garrisonOf(state, id), here.find((army) => !mine.includes(army) && !friends.includes(army))!.nation);
   }
   return markers;
 }
@@ -54,6 +59,7 @@ export function Game({ board, initial, onExit, onNew }: { board: Board; initial:
   const [selection, setSelection] = useState<Selection>({ view: 'overview' });
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [watching, setWatching] = useState<string | null>(null);
   const [unmapped, setUnmapped] = useState(false);
   const { campaign: state, orders, moves } = save;
   const player = state.player!;
@@ -138,6 +144,8 @@ export function Game({ board, initial, onExit, onNew }: { board: Board; initial:
     if (ready && focused) board.focus(focused, window.innerHeight * (PANEL_SHARE - 0.16));
   }, [board, ready, focused]);
 
+  const shown = state.news.find((item) => item.kind === 'battle' && item.region === watching);
+  const replay = shown?.kind === 'battle' && shown.replay ? { ...shown, battle: shown.replay } : null;
   const own = state.nations[player];
   const month = state.over ? state.turn - 1 : state.turn;
 
@@ -181,11 +189,12 @@ export function Game({ board, initial, onExit, onNew }: { board: Board; initial:
           </p>
         )}
       </header>
+      {replay && <BattleView pending={replay} state={state} skip={() => setWatching(null)} />}
       <div className="dock">
         {step ? (
-          <BattleCard pending={step} choose={(move) => update({ ...save, moves: [...moves!, move] })} auto={autoBattle} />
+          <BattleView key={step.region} pending={step} state={state} choose={(move) => update({ ...save, moves: [...moves!, move] })} skip={autoBattle} />
         ) : save.report ? (
-          <Report state={state} onRead={() => update({ ...save, report: false })} />
+          <Report state={state} onRead={() => update({ ...save, report: false })} onWatch={setWatching} />
         ) : state.over ? (
           <Ending state={state} onDone={onNew} />
         ) : (

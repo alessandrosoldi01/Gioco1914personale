@@ -70,7 +70,7 @@ export interface NationOrders {
 }
 
 export type News =
-  | { kind: 'battle'; region: string; attacker: NationId; defender: NationId; outcome: Outcome; attackerLosses: number; defenderLosses: number; causes: Cause[] }
+  | { kind: 'battle'; region: string; attacker: NationId; defender: NationId; outcome: Outcome; attackerLosses: number; defenderLosses: number; causes: Cause[]; /** Only for the battles of the player: enough to watch it again. */ replay?: Battle }
   | { kind: 'war'; nation: NationId; side: Bloc }
   | { kind: 'collapse'; nation: NationId }
   | { kind: 'capital'; nation: NationId }

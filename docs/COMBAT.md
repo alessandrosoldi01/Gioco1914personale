@@ -26,6 +26,9 @@ Ground won and not completed stays for the next month (60% of it), then fades. C
 | Mountain warfare | mountains | anywhere else | few |
 | Defence in depth | against assault and barrage | needs 100 thousand men, gives some ground at once | ground |
 
+## The scene
+`battle/` draws what the rules decided; it never changes a result. Each phase of the rules is about 15 seconds of one continuous take: orders given meanwhile count from the next phase. Ground gained moves the front through three trench lines, losses decide how many figures fall (2.4 times the average of the army, because these are the first lines). Doctrine, trenches, forts, terrain, month and earlier fighting change the field.
+
 ## One month
 1. Declarations of war, promises to Italy, blockade.
 2. Marches and trains along friendly land and ports, at most three regions a month.
