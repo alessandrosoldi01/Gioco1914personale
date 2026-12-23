@@ -24,6 +24,13 @@ body,
   overscroll-behavior: none;
 }
 
+/* Installed on iPhone, 100% leaves out the status bar height and a gap at the bottom. */
+@media (display-mode: standalone) {
+  html {
+    height: 100vh;
+  }
+}
+
 #root {
   display: flex;
   flex-direction: column;

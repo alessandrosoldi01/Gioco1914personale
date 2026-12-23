@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createWorld, type FlightReport, type World } from '../map/world';
+import { createWorld, loadLabelFont, type FlightReport, type World } from '../map/world';
 import { Credits } from './Credits';
 import { MapDownload } from './MapDownload';
 import { text } from './text';
@@ -17,15 +17,24 @@ export function App() {
   const [creditsOpen, setCreditsOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      world.current = createWorld(container.current!, {
-        ready: () => setStatus('ready'),
-        failed: () => setStatus('offline'),
+    let closed = false;
+    void loadLabelFont()
+      .catch(() => undefined) // a missing font only changes the lettering
+      .then(() => {
+        if (closed) return;
+        try {
+          world.current = createWorld(container.current!, {
+            ready: () => setStatus('ready'),
+            failed: () => setStatus('offline'),
+          });
+        } catch {
+          setStatus('unsupported');
+        }
       });
-    } catch {
-      setStatus('unsupported');
-    }
-    return () => world.current?.destroy();
+    return () => {
+      closed = true;
+      world.current?.destroy();
+    };
   }, []);
 
   const travel = async () => {

@@ -13,3 +13,8 @@
 - **Map reading and relief preparation run in a worker** (`map/worker.ts`), so they cannot delay a frame.
 - **Offline maps are stored in 2 MB pieces in IndexedDB**, keyed by content version. Downloads resume, and a changed map replaces the old one. The app itself is kept by `platform/sw.js`.
 - **The map download starts only on request**, so 74 MB never go through a mobile connection by surprise.
+- **Clouds are simulated**, because the NASA cloud image could not be downloaded. Clouds, their shadows, sunlight on the sea and the night side share one drawing pass (`map/sky.ts`) that stops above zoom 5.5.
+- **Clouds do not move while the globe is still**, to save battery.
+- **Town positions come from GeoNames**, sizes are reduced for 1914. House layout is invented; Nova Gorica, founded after the war, is left out.
+- **Names are in Italian, in the form used in 1914**; the modern name is stored next to it in `data/places.json` for the place sheets. Positions were checked against GeoNames and, for peaks, against the relief.
+- **First arrow: the Italian climb to Monte Nero of June 1915.** Start point and route are schematic.
