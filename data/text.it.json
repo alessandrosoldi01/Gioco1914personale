@@ -1,0 +1,20 @@
+{
+  "title": "Fronte 1914",
+  "loading": "Preparo il pianeta…",
+  "descend": "Scendi sull'Isonzo",
+  "rise": "Torna al globo",
+  "descending": "In discesa…",
+  "rising": "In risalita…",
+  "where_globe": "Il mondo, agosto 1914",
+  "where_isonzo": "Alto Isonzo, verso il Monte Nero",
+  "fluidity": "Fluidità",
+  "fluidity_empty": "Fai un volo per misurarla",
+  "fluidity_result": "{average} fps di media, minimo {lowest}",
+  "fluidity_detail": "Pausa più lunga {pause} ms, definizione {ratio}x",
+  "credits": "Crediti",
+  "close": "Chiudi",
+  "error_title": "La mappa non si è caricata",
+  "error_body": "Controlla la connessione e riprova.",
+  "retry": "Riprova",
+  "error_graphics": "Questo browser non riesce a disegnare la mappa in 3D. Aggiorna iOS e riprova."
+}
