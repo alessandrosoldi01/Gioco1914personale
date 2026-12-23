@@ -20,7 +20,7 @@ Single-player WW1 strategy game for one person's iPhone. The full brief is `PROM
 
 ## Layout
 - `map/` globe, terrain, camera. `ui/` React interface. `data/` texts and balance. `tools/` data pipelines.
-- `platform/` service worker. `engine/` game rules: pure, deterministic, no texts.
+- `platform/` service worker, saves. `engine/` game rules: pure, deterministic, no texts.
 - `tools/sim/` simulator and training.
 
 ## Documents

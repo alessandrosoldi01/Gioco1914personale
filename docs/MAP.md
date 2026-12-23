@@ -11,6 +11,7 @@
 | `relief.pmtiles` | Copernicus GLO-90, Europe | 4-7 |
 | `relief-isonzo.pmtiles` | Copernicus GLO-30 | 8-11 |
 | `borders.json` | 1914 borders | all |
+| `regions.json` | the 67 game regions and the edges they share | in game |
 
 ## Rebuild
 Scripts are in `tools/maps/` (`pip install -r requirements.txt`). Set `MAP_RAW` to a folder outside the repository with:
@@ -20,10 +21,13 @@ Scripts are in `tools/maps/` (`pip install -r requirements.txt`). Set `MAP_RAW` 
 - `geo/`: `cities500.json`, from the `geonamescache` Python package
 - `umn/`: the unpacked `Year_1914` shapefile, from DOI 10.13020/146x-1412
 
-Then run `build_color.py`, `build_relief.py`, `build_ground.py`, `build_borders.py`, `build_sky.py`. GLO-90 is read online.
+Then run `build_color.py`, `build_relief.py`, `build_ground.py`, `build_borders.py`, `build_sky.py`, `build_regions.py`. GLO-90 is read online.
 
 ## The Italian border
 The source is up to 8 km off here. `build_borders.py` replaces it with a hand-placed line that follows the crests, the Judrio and the known ownership of towns; the script stops if any of 21 towns falls on the wrong side. The points were placed from general knowledge, not traced from a period map: expect errors of about 1 km. Checking against a public domain 1914 map is still to do. The Cadore and Trentino stretches are untouched.
+
+## Game regions
+`build_regions.py` grows each region of `data/regions.json` from its centre over the real relief, inside its 1914 country. Rivers and steep ground are costly to cross, so region borders tend to follow them. They are game shapes, not historical districts. `neighbours` must match the edges that touch on the map, except sea links from Britain: a test checks it.
 
 ## Battle sites
 63 places with years in `data/places.json`. Towns were checked against GeoNames; rivers, mountains and sea battles are placed by hand at the centre of the fighting. Years come from general knowledge; most were confirmed by web search and none was contradicted. Not confirmed by a source yet: Kraśnik, Baranoviči, Antwerp, Sarıkamış, Monte San Michele, Tanga. Only the Isonzo has fine ground: the other battlefields get theirs when their front becomes playable.
