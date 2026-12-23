@@ -18,3 +18,4 @@
 - **Town positions come from GeoNames**, sizes are reduced for 1914. House layout is invented; Nova Gorica, founded after the war, is left out.
 - **Names are in Italian, in the form used in 1914**; the modern name is stored next to it in `data/places.json` for the place sheets. Positions were checked against GeoNames and, for peaks, against the relief.
 - **First arrow: the Italian climb to Monte Nero of June 1915.** Start point and route are schematic.
+- **Phase 1 offers four nations** (Germany, Italy, France, United Kingdom) at the user's request, over twelve turns from August 1914, instead of Italy alone over six.
